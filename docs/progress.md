@@ -105,3 +105,22 @@ Dokumen ini mencatat progres pengerjaan **Invoxa** per tahap sesuai PRD Bagian 1
 - Solusi: -
 - Commit terkait: `feat(invoices): implement invoice generator, bcmath calculation, and revision workflow`
 - Status: Done
+
+---
+
+## Stage 5 — PDF Generator & Invoice History
+
+- Tanggal mulai: 2026-12-27
+- Tanggal selesai: 2026-12-27
+- Target: Membangun riwayat invoice dengan pencarian/filter/pagination, halaman detail berbasis snapshot historis, dan generator PDF A4 menggunakan Dompdf dengan embed logo base64.
+- Pekerjaan yang selesai:
+  - [x] Membuat `invoices/index.php` (tab status, pencarian nomor/pelanggan, filter rentang tanggal, pagination, badge "Dibayar Sebagian", tombol Preview & Unduh PDF)
+  - [x] Membuat `invoices/detail.php` (tampilan snapshot dokumen, toolbar aksi kontekstual, tautan revisi, panel ringkasan pembayaran)
+  - [x] Membuat `invoices/generate_pdf.php` (Dompdf A4 formal minimalis, `isRemoteEnabled => false`, embed logo PNG/JPG/WebP via base64 data URI, mode preview & download)
+- File atau modul yang berubah: `invoices/index.php`, `invoices/detail.php`, `invoices/generate_pdf.php`, `docs/progress.md`
+- Pengujian yang dilakukan: `php -l` seluruh file PHP Stage 5 serta uji render PDF Dompdf dengan logo PNG yang dihasilkan ekstensi GD.
+- Hasil pengujian: Lulus.
+- Kendala: -
+- Solusi: -
+- Commit terkait: `feat(pdf): implement Dompdf invoice generator and invoice history`
+- Status: Done
