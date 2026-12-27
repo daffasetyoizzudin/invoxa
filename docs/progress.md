@@ -86,3 +86,22 @@ Dokumen ini mencatat progres pengerjaan **Invoxa** per tahap sesuai PRD Bagian 1
 - Solusi: -
 - Commit terkait: `feat(customers): implement customer CRUD, search, and safe deactivation`
 - Status: Done
+
+---
+
+## Stage 4 — Invoice Generator & Calculation Engine
+
+- Tanggal mulai: 2026-12-27
+- Tanggal selesai: 2026-12-27
+- Target: Membangun generator invoice multi-item dengan perhitungan akurat BCMath di server, penomoran otomatis unik `INV-YYYYMM-XXXX`, modal live preview, snapshot historis, dan siklus hidup draft/terbit/revisi/batal.
+- Pekerjaan yang selesai:
+  - [x] Membuat `includes/invoice_service.php` (kalkulasi BCMath, penomoran `FOR UPDATE` + retry, transaksi DB, snapshot, duplikasi revisi, sinkronisasi `overdue`)
+  - [x] Membuat `assets/js/invoice-form.js` (tambah/hapus baris dinamis, kalkulasi real-time Rupiah, tombol cepat pajak 0%/11%, modal live preview)
+  - [x] Membuat `includes/invoice_form_fields.php`, `invoices/create.php`, `invoices/edit.php` (khusus draft), dan `invoices/update_status.php`
+- File atau modul yang berubah: `includes/invoice_service.php`, `includes/invoice_form_fields.php`, `assets/js/invoice-form.js`, `invoices/create.php`, `invoices/edit.php`, `invoices/update_status.php`, `docs/progress.md`
+- Pengujian yang dilakukan: `php -l` seluruh file PHP Stage 4 dan uji CLI kalkulasi BCMath (0%, 11%, diskon + pajak, kuantitas pecahan, penolakan nilai negatif/kosong).
+- Hasil pengujian: Lulus.
+- Kendala: -
+- Solusi: -
+- Commit terkait: `feat(invoices): implement invoice generator, bcmath calculation, and revision workflow`
+- Status: Done
