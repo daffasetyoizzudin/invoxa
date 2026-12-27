@@ -124,3 +124,23 @@ Dokumen ini mencatat progres pengerjaan **Invoxa** per tahap sesuai PRD Bagian 1
 - Solusi: -
 - Commit terkait: `feat(pdf): implement Dompdf invoice generator and invoice history`
 - Status: Done
+
+---
+
+## Stage 6 — Payment Management & Dashboard
+
+- Tanggal mulai: 2026-12-27
+- Tanggal selesai: 2026-12-27
+- Target: Membangun pencatatan pembayaran bertahap/lunas dengan proteksi overpay & rollback hapus pembayaran, serta dashboard analitik real-time dengan grafik pendapatan bulanan Chart.js.
+- Pekerjaan yang selesai:
+  - [x] Membuat `payments/create.php` (POST+CSRF, `FOR UPDATE`, tolak overpay, otomatis ubah status menjadi `paid` saat lunas)
+  - [x] Membuat `payments/delete.php` (POST+CSRF, hitung ulang sisa dan kembalikan status `paid` ke `sent`/`overdue`)
+  - [x] Menghubungkan modal pembayaran dan daftar riwayat pembayaran pada `invoices/detail.php`
+  - [x] Membangun `index.php` Dashboard lengkap: KPI cards aktual DB, grafik pendapatan bulanan Chart.js (6 bulan terakhir, offline bundle), daftar jatuh tempo, dan daftar invoice terbaru
+- File atau modul yang berubah: `payments/create.php`, `payments/delete.php`, `index.php`, `docs/progress.md`
+- Pengujian yang dilakukan: `php -l` seluruh file PHP Stage 6. Pengujian alur penuh pembayaran & dashboard akan diverifikasi di Stage 7 melalui `tests/verify_all.php`.
+- Hasil pengujian: Lulus.
+- Kendala: -
+- Solusi: -
+- Commit terkait: `feat(payments): add payment tracking, rollback, and analytics dashboard`
+- Status: Done
