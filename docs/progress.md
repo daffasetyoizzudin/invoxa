@@ -67,3 +67,22 @@ Dokumen ini mencatat progres pengerjaan **Invoxa** per tahap sesuai PRD Bagian 1
 - Solusi: -
 - Commit terkait: `feat(auth): implement UI layout, authentication, and business profile`
 - Status: Done
+
+---
+
+## Stage 3 — Customer Management
+
+- Tanggal mulai: 2026-12-27
+- Tanggal selesai: 2026-12-27
+- Target: Membangun modul CRUD pelanggan lengkap dengan pencarian, filter status aktif/nonaktif, pagination, isolasi kepemilikan data, serta hapus permanen/nonaktif aman.
+- Pekerjaan yang selesai:
+  - [x] Membuat `customers/index.php` (pencarian, tab filter aktif/nonaktif/semua, pagination, jumlah invoice per pelanggan)
+  - [x] Membuat `customers/create.php` dan `customers/edit.php`
+  - [x] Membuat `customers/delete.php` (POST+CSRF: hapus permanen jika 0 invoice, toggle `is_active` jika >= 1 invoice)
+- File atau modul yang berubah: `customers/index.php`, `customers/create.php`, `customers/edit.php`, `customers/delete.php`, `docs/progress.md`
+- Pengujian yang dilakukan: `php -l` pada seluruh file PHP modul pelanggan.
+- Hasil pengujian: Lulus.
+- Kendala: -
+- Solusi: -
+- Commit terkait: `feat(customers): implement customer CRUD, search, and safe deactivation`
+- Status: Done
