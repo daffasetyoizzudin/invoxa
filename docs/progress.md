@@ -24,3 +24,24 @@ Dokumen ini mencatat progres pengerjaan **Invoxa** per tahap sesuai PRD Bagian 1
 - Solusi: -
 - Commit terkait: `docs: add project PRD and initial setup`
 - Status: Done
+
+---
+
+## Stage 1 — Database Design & Connection
+
+- Tanggal mulai: 2026-12-27
+- Tanggal selesai: 2026-12-27
+- Target: Membuat skema 6 tabel utama (`users`, `business_profiles`, `customers`, `invoices`, `invoice_items`, `payments`) dengan foreign key, indeks, kolom snapshot historis, dan koneksi PDO aman.
+- Pekerjaan yang selesai:
+  - [x] Membuat `database/invoxa_db.sql` (InnoDB, `utf8mb4_unicode_ci`, 6 tabel + snapshot + `is_active` + `revised_from_id`)
+  - [x] Menambahkan foreign key dan indeks pencarian
+  - [x] Mengimpor skema ke MariaDB `invoxa_db`
+  - [x] Membuat `config/database.php` (lokal, gitignored) dan `includes/db.php` (PDO singleton, `ATTR_EMULATE_PREPARES => false`)
+  - [x] Memverifikasi koneksi PDO dan struktur tabel
+- File atau modul yang berubah: `database/invoxa_db.sql`, `includes/db.php`, `docs/progress.md`
+- Pengujian yang dilakukan: Import SQL via CLI MariaDB, `php -l includes/db.php`, serta pengecekan `SHOW TABLES` dan `FOREIGN KEY` melalui `includes/db.php`.
+- Hasil pengujian: Lulus (6 tabel dan semua constraint aktif).
+- Kendala: -
+- Solusi: -
+- Commit terkait: `feat(database): create initial schema and PDO connection`
+- Status: Done
