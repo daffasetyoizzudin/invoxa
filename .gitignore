@@ -1,0 +1,23 @@
+# Composer dependencies
+/vendor/
+
+# Local environment & database configuration
+/config/database.php
+.env
+.env.*
+!.env.example
+
+# Uploaded user files (keep folder structure & security rules)
+/uploads/logos/*
+!/uploads/logos/.gitkeep
+!/uploads/logos/.htaccess
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary directories
+/tmp/
+/node_modules/
