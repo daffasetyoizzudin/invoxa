@@ -144,3 +144,24 @@ Dokumen ini mencatat progres pengerjaan **Invoxa** per tahap sesuai PRD Bagian 1
 - Solusi: -
 - Commit terkait: `feat(payments): add payment tracking, rollback, and analytics dashboard`
 - Status: Done
+
+---
+
+## Stage 7 — Demo Seed, Testing, Bug Fixing & Finalization
+
+- Tanggal mulai: 2026-12-27
+- Tanggal selesai: 2026-12-27
+- Target: Menyiapkan data demo fiktif 6 bulan, memverifikasi seluruh 12 Acceptance Criteria PRD secara otomatis, memperbaiki bug yang ditemukan, memperbarui dokumentasi, dan merilis `v1.0.0`.
+- Pekerjaan yang selesai:
+  - [x] Membuat `database/seed_demo.sql` idempoten (1 akun demo `demo@invoxa.local`, profil bisnis lengkap, 6 pelanggan fiktif termasuk 1 nonaktif, 10 invoice lintas 5 status & pembayaran bertahap, serta data pembayaran 6 bulan terakhir)
+  - [x] Membuat `tests/verify_all.php` untuk menguji AC1–AC12 end-to-end via cURL + verifikasi DB + PDF logo GD + pemeriksaan nol PHP warning/error dan nol link CDN
+  - [x] Memperbaiki urutan hapus `invoices` sebelum `users` di `seed_demo.sql` dan blok cleanup `tests/verify_all.php` (karena FK `customers` menggunakan `ON DELETE RESTRICT`)
+  - [x] Memverifikasi `php -l` pada seluruh file PHP (di luar `vendor/`) dan akses junction `C:\xampp\htdocs\invoxa`
+  - [x] Memperbarui `README.md` final dengan panduan instalasi lengkap, akun demo, dan cara menjalankan pengujian otomatis
+- File atau modul yang berubah: `database/seed_demo.sql`, `tests/verify_all.php`, `README.md`, `docs/progress.md`
+- Pengujian yang dilakukan: Import ulang `invoxa_db.sql` + `seed_demo.sql` (2x untuk verifikasi idempotensi), eksekusi `php tests/verify_all.php` terhadap `php -S 127.0.0.1:8088`, dan `php -l` seluruh file PHP.
+- Hasil pengujian: Lulus 100% (51/51 pemeriksaan lulus, 0 gagal).
+- Kendala: Cleanup `DELETE FROM users` gagal oleh FK `fk_invoices_customer` (`ON DELETE RESTRICT`).
+- Solusi: Menghapus baris `invoices` milik user target terlebih dahulu sebelum menghapus `users` pada `seed_demo.sql` dan blok `finally` di `tests/verify_all.php`.
+- Commit terkait: `test: add demo seed, full MVP verification suite, and final documentation`
+- Status: Done
