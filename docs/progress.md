@@ -45,3 +45,25 @@ Dokumen ini mencatat progres pengerjaan **Invoxa** per tahap sesuai PRD Bagian 1
 - Solusi: -
 - Commit terkait: `feat(database): create initial schema and PDO connection`
 - Status: Done
+
+---
+
+## Stage 2 — UI Layout, Authentication & Business Profile
+
+- Tanggal mulai: 2026-12-27
+- Tanggal selesai: 2026-12-27
+- Target: Membangun kerangka layout SaaS responsif (Slate/Indigo, 100% aset offline), autentikasi aman (register, login, logout), proteksi CSRF & session hardening, serta pengaturan Profil Bisnis + upload logo.
+- Pekerjaan yang selesai:
+  - [x] Membuat `includes/bootstrap.php` (dynamic `APP_BASE_PATH`, CSRF, flash, Rupiah/tanggal ID, `bc_round`)
+  - [x] Membuat `includes/auth.php` (`password_hash`/`verify`, session regeneration, route guard)
+  - [x] Membuat `includes/header.php`, `includes/sidebar.php`, `includes/footer.php`, `assets/css/app.css`, `assets/js/app.js`
+  - [x] Membuat `auth/register.php`, `auth/login.php`, `auth/logout.php`
+  - [x] Membuat `settings/profile.php` dengan upload/hapus logo PNG/JPG/WebP (validasi `finfo`, maks 2 MB)
+  - [x] Memperbarui `index.php` sebagai dashboard terproteksi
+- File atau modul yang berubah: `includes/bootstrap.php`, `includes/auth.php`, `includes/header.php`, `includes/sidebar.php`, `includes/footer.php`, `assets/css/app.css`, `assets/js/app.js`, `auth/*`, `settings/profile.php`, `index.php`, `docs/progress.md`
+- Pengujian yang dilakukan: `php -l` pada seluruh file PHP Stage 2 dan uji `APP_BASE_PATH` / CSRF / helper `format_rupiah` & `bc_round`.
+- Hasil pengujian: Lulus.
+- Kendala: -
+- Solusi: -
+- Commit terkait: `feat(auth): implement UI layout, authentication, and business profile`
+- Status: Done
