@@ -16,12 +16,3 @@ Aplikasi berbasis web untuk membantu freelancer dan pelaku UMKM membuat serta me
 8. **Riwayat Invoice** — Tab status (`draft`, `sent`, `overdue`, `paid`, `cancelled`), pencarian nomor invoice/nama pelanggan, filter rentang tanggal terbit, pagination, dan deteksi otomatis `overdue`.
 9. **Pembayaran Bertahap** — Catat beberapa pembayaran per invoice (`sent`/`overdue`), proteksi tolak overpay, indikator **"Dibayar Sebagian"**, otomatis menjadi `paid` saat lunas, dan hapus pembayaran salah dengan rollback status otomatis.
 10. **Profil Bisnis** — Nama bisnis, pemilik, email, telepon, alamat, informasi rekening pembayaran, dan upload/hapus logo (maks. 2 MB, PNG/JPG/WebP, divalidasi `finfo`).
-
-## Teknologi & Aset Offline
-
-- **Backend**: PHP 8.2 Native + PDO (`ATTR_EMULATE_PREPARES => false`, transaksi DB, `bcmath`)
-- **Database**: MySQL / MariaDB 10.4+ (`invoxa_db`)
-- **PDF Engine**: Dompdf `^3.0` (via Composer)
-- **Frontend**: Bootstrap 5.3, Bootstrap Icons 1.11, Chart.js 4.4 — **100% dibundel lokal di `assets/vendor/`** (jalan offline saat presentasi tanpa CDN).
-
-
