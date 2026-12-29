@@ -1,8 +1,8 @@
 <?php
-require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../includes/layout.php';
 
-$userId = cek_login();
+$userId = get_owner_id($pdo);
 sync_overdue($pdo, $userId);
 
 $cari   = trim($_GET['q'] ?? '');

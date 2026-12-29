@@ -1,8 +1,8 @@
 <?php
-require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../includes/layout.php';
 
-$userId = cek_login();
+$userId = get_owner_id($pdo);
 
 $stmt = $pdo->prepare('SELECT * FROM business_profiles WHERE user_id = ? LIMIT 1');
 $stmt->execute([$userId]);
@@ -129,7 +129,7 @@ tampil_header('Profil Bisnis', 'profile');
                 </div>
                 <div class="btn-group mt-2">
                     <button type="submit" class="btn btn-primary">Simpan Profil</button>
-                    <a href="<?= e(url('index.php')) ?>" class="btn btn-outline">Kembali</a>
+                    <a href="<?= e(url('dashboard.php')) ?>" class="btn btn-outline">Kembali</a>
                 </div>
             </form>
         </div>
@@ -144,7 +144,7 @@ tampil_header('Profil Bisnis', 'profile');
                 <img src="<?= e(url('uploads/logos/' . basename($profil['logo']))) ?>" alt="Logo" class="logo-img">
             <?php endif; ?>
             <div class="fw-bold" style="font-size:15px;">
-                <?= e($profil['business_name'] ?: ($_SESSION['user_name'] ?? 'Nama Bisnis')) ?>
+                <?= e($profil['business_name'] ?: 'Nama Bisnis') ?>
             </div>
             <?php if (!empty($profil['owner_name'])): ?>
                 <div class="small text-muted">a.n. <?= e($profil['owner_name']) ?></div>

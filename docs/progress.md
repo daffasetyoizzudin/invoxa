@@ -179,3 +179,16 @@ Dokumen ini mencatat progres pengerjaan **Invoxa** per tahap sesuai PRD Bagian 1
   - [x] Menghapus abstraksi berlebih (`BCMath`, `FOR UPDATE`, `invoice_service.php` 584 baris, `verify_all.php` 600 baris) sambil tetap menjaga fitur MVP penuh dan keamanan inti (`password_hash`/`verify`, PDO prepared statements `?`, `htmlspecialchars`, cek `user_id`)
 - Hasil verifikasi: `php -l` lulus (15 file), uji live cURL di `http://localhost:8080/invoxa` lulus **18/18 PASS**, 0 error PHP, 0 referensi Bootstrap, 0 link CDN.
 - Commit terkait: `refactor: simplify codebase for PWD course and replace Bootstrap with pure CSS`
+
+---
+
+## Refactor — Hapus Login & Tambah Landing Page
+
+- Tanggal: 2026-12-29
+- Perubahan:
+  - [x] Menghapus folder `auth/` (`login.php`, `register.php`, `logout.php`) dan `includes/auth.php`
+  - [x] Membuat `includes/helpers.php` dengan `get_owner_id($pdo)` (otomatis memakai 1 workspace lokal tanpa login)
+  - [x] Membuat **Landing Page** HTML5 semantik + CSS murni di `index.php` dan memindahkan Dashboard ke `dashboard.php`
+  - [x] Memperbarui `includes/layout.php`, `assets/css/style.css`, dan seluruh halaman fitur agar mengarah ke `dashboard.php` dan `index.php`
+- Hasil verifikasi: `php -l` lulus (13 file), 0 referensi auth lama, uji E2E live di `http://localhost:8080/invoxa` lulus **19/19 PASS**.
+- Commit terkait: `refactor: remove login system and add landing page entry`

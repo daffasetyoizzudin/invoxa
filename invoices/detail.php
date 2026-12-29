@@ -1,8 +1,8 @@
 <?php
-require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../includes/layout.php';
 
-$userId = cek_login();
+$userId = get_owner_id($pdo);
 sync_overdue($pdo, $userId);
 
 $id = (int) ($_GET['id'] ?? 0);
@@ -148,7 +148,7 @@ tampil_header('Detail Invoice ' . $inv['invoice_number'], 'invoices', $tombolKem
                 <?php if ($logoAda): ?>
                     <img src="<?= e(url('uploads/logos/' . basename($profil['logo']))) ?>" alt="Logo" class="logo-img">
                 <?php endif; ?>
-                <strong style="font-size:17px; display:block;"><?= e($profil['business_name'] ?: ($_SESSION['user_name'] ?? 'Bisnis Anda')) ?></strong>
+                <strong style="font-size:17px; display:block;"><?= e($profil['business_name'] ?: 'Bisnis Anda') ?></strong>
                 <?php if (!empty($profil['email'])): ?><div class="small text-muted"><?= e($profil['email']) ?></div><?php endif; ?>
                 <?php if (!empty($profil['phone'])): ?><div class="small text-muted"><?= e($profil['phone']) ?></div><?php endif; ?>
                 <?php if (!empty($profil['address'])): ?><div class="small text-muted"><?= nl2br(e($profil['address'])) ?></div><?php endif; ?>

@@ -1,11 +1,11 @@
 <?php
-require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../vendor/autoload.php';
 
 use Dompdf\Dompdf;
 use Dompdf\Options;
 
-$userId = cek_login();
+$userId = get_owner_id($pdo);
 sync_overdue($pdo, $userId);
 
 $id   = (int) ($_GET['id'] ?? 0);
@@ -62,7 +62,7 @@ foreach ($items as $it) {
     </tr>';
 }
 
-$bizName = $profil['business_name'] ?: ($_SESSION['user_name'] ?? 'Bisnis Anda');
+$bizName = $profil['business_name'] ?: 'Bisnis Anda';
 
 $html = '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><style>
     body { font-family: "DejaVu Sans", sans-serif; font-size: 11px; color: #0f172a; line-height: 1.45; }

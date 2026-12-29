@@ -1,249 +1,167 @@
 <?php
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/layout.php';
-
-$userId = cek_login();
-sync_overdue($pdo, $userId);
-
-// Cek kelengkapan profil bisnis
-$pStmt = $pdo->prepare('SELECT * FROM business_profiles WHERE user_id = ? LIMIT 1');
-$pStmt->execute([$userId]);
-$profil = $pStmt->fetch() ?: [];
-
-// 1. Ringkasan jumlah & nilai invoice
-$stmt = $pdo->prepare(
-    "SELECT
-        COUNT(*) AS total_invoice,
-        SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END) AS jml_lunas,
-        SUM(CASE WHEN status IN ('sent', 'overdue') THEN 1 ELSE 0 END) AS jml_belum_lunas,
-        SUM(CASE WHEN status = 'overdue' THEN 1 ELSE 0 END) AS jml_overdue,
-        COALESCE(SUM(CASE WHEN status = 'paid' THEN total ELSE 0 END), 0) AS nilai_lunas
-     FROM invoices WHERE user_id = ?"
-);
-$stmt->execute([$userId]);
-$kpi = $stmt->fetch();
-
-// 2. Total pembayaran masuk (bukan invoice dibatalkan)
-$bayarStmt = $pdo->prepare(
-    "SELECT COALESCE(SUM(p.amount), 0)
-     FROM payments p
-     JOIN invoices i ON i.id = p.invoice_id
-     WHERE i.user_id = ? AND i.status != 'cancelled'"
-);
-$bayarStmt->execute([$userId]);
-$totalMasuk = (float) $bayarStmt->fetchColumn();
-
-// 3. Jumlah pelanggan aktif
-$custStmt = $pdo->prepare('SELECT COUNT(*) FROM customers WHERE user_id = ? AND is_active = 1');
-$custStmt->execute([$userId]);
-$jmlPelanggan = (int) $custStmt->fetchColumn();
-
-// 4. Data grafik pendapatan 6 bulan terakhir (basis pembayaran masuk)
-$namaBulan = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-$labelBulan = [];
-$dataBulan  = [];
-for ($i = 5; $i >= 0; $i--) {
-    $ts = strtotime("first day of -$i month");
-    $ym = date('Y-m', $ts);
-    $labelBulan[$ym] = $namaBulan[(int) date('n', $ts)] . ' ' . date('Y', $ts);
-    $dataBulan[$ym]  = 0;
-}
-
-$mulai = date('Y-m-01', strtotime('first day of -5 month'));
-$grafikStmt = $pdo->prepare(
-    "SELECT DATE_FORMAT(p.payment_date, '%Y-%m') AS ym, SUM(p.amount) AS total
-     FROM payments p
-     JOIN invoices i ON i.id = p.invoice_id
-     WHERE i.user_id = ? AND i.status != 'cancelled' AND p.payment_date >= ?
-     GROUP BY ym"
-);
-$grafikStmt->execute([$userId, $mulai]);
-foreach ($grafikStmt->fetchAll() as $row) {
-    if (isset($dataBulan[$row['ym']])) {
-        $dataBulan[$row['ym']] = (float) $row['total'];
-    }
-}
-
-// 5. Daftar invoice jatuh tempo (maks 5)
-$odStmt = $pdo->prepare(
-    "SELECT i.id, i.invoice_number, i.due_date, i.total, c.name AS customer_name,
-            COALESCE((SELECT SUM(amount) FROM payments WHERE invoice_id = i.id), 0) AS sudah_bayar
-     FROM invoices i
-     JOIN customers c ON c.id = i.customer_id
-     WHERE i.user_id = ? AND i.status = 'overdue'
-     ORDER BY i.due_date ASC LIMIT 5"
-);
-$odStmt->execute([$userId]);
-$overdueList = $odStmt->fetchAll();
-
-// 6. Daftar 7 invoice terbaru
-$recStmt = $pdo->prepare(
-    "SELECT i.*, c.name AS customer_name,
-            COALESCE((SELECT SUM(amount) FROM payments WHERE invoice_id = i.id), 0) AS sudah_bayar
-     FROM invoices i
-     JOIN customers c ON c.id = i.customer_id
-     WHERE i.user_id = ?
-     ORDER BY i.issue_date DESC, i.id DESC LIMIT 7"
-);
-$recStmt->execute([$userId]);
-$terbaru = $recStmt->fetchAll();
-
-tampil_header('Dashboard', 'dashboard');
+require_once __DIR__ . '/includes/helpers.php';
 ?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoxa — Invoice Management System untuk Freelancer &amp; UMKM</title>
+    <link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>">
+</head>
+<body class="lp-body">
 
-<?php if (empty($profil['business_name'])): ?>
-    <div class="alert alert-warning">
-        Profil bisnis Anda belum lengkap. <a href="<?= e(url('settings/profile.php')) ?>"><strong>Lengkapi Profil Bisnis</strong></a> agar nama dan rekening Anda tampil pada invoice PDF.
-    </div>
-<?php endif; ?>
+    <!-- Navigasi Atas -->
+    <header class="lp-header">
+        <div class="lp-container lp-nav">
+            <a href="<?= e(url('index.php')) ?>" class="lp-brand">
+                <span class="brand-logo">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                </span>
+                <span class="lp-brand-name">Invoxa</span>
+            </a>
 
-<!-- 4 Kartu Ringkasan KPI -->
-<section class="stats-grid">
-    <div class="stat-card">
-        <div class="stat-label">Total Invoice</div>
-        <div class="stat-value"><?= (int) $kpi['total_invoice'] ?></div>
-        <div class="stat-sub">Seluruh invoice tercatat</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-label">Invoice Lunas</div>
-        <div class="stat-value text-success"><?= (int) $kpi['jml_lunas'] ?></div>
-        <div class="stat-sub"><?= e(format_rupiah($kpi['nilai_lunas'])) ?></div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-label">Belum Lunas</div>
-        <div class="stat-value text-warning"><?= (int) $kpi['jml_belum_lunas'] ?></div>
-        <div class="stat-sub <?= (int) $kpi['jml_overdue'] > 0 ? 'text-danger fw-bold' : '' ?>">
-            <?= (int) $kpi['jml_overdue'] ?> jatuh tempo
+            <nav class="lp-links">
+                <a href="#fitur">Fitur</a>
+                <a href="#cara-kerja">Cara Kerja</a>
+                <a href="<?= e(url('dashboard.php')) ?>" class="btn btn-primary btn-sm">Masuk Aplikasi &rarr;</a>
+            </nav>
         </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-label">Pembayaran Masuk</div>
-        <div class="stat-value" style="font-size:19px;"><?= e(format_rupiah($totalMasuk)) ?></div>
-        <div class="stat-sub"><?= $jmlPelanggan ?> pelanggan aktif</div>
-    </div>
-</section>
+    </header>
 
-<!-- Grafik Pendapatan & Tagihan Jatuh Tempo -->
-<section class="dash-grid">
-    <div class="card">
-        <div class="card-header">
-            <h2 class="card-title">Grafik Pendapatan Bulanan (6 Bulan Terakhir)</h2>
-        </div>
-        <div class="card-body">
-            <div style="position:relative; height:250px;">
-                <canvas id="grafikPendapatan"></canvas>
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <h2 class="card-title">Jatuh Tempo</h2>
-            <a href="<?= e(url('invoices/index.php?status=overdue')) ?>" class="small">Lihat semua</a>
-        </div>
-        <?php if (empty($overdueList)): ?>
-            <div class="empty-state">Tidak ada tagihan jatuh tempo.</div>
-        <?php else: ?>
-            <?php foreach ($overdueList as $od): ?>
-                <?php $sisa = max(0, $od['total'] - $od['sudah_bayar']); ?>
-                <div class="overdue-item">
-                    <div>
-                        <a href="<?= e(url('invoices/detail.php?id=' . (int) $od['id'])) ?>" class="fw-bold small"><?= e($od['invoice_number']) ?></a>
-                        <div class="small"><?= e($od['customer_name']) ?></div>
-                        <div class="small text-danger">JT: <?= e(format_tanggal($od['due_date'])) ?></div>
+    <main>
+        <!-- Bagian Hero -->
+        <section class="lp-hero">
+            <div class="lp-container lp-hero-grid">
+                <div>
+                    <span class="lp-pill">Untuk Freelancer &amp; UMKM Indonesia</span>
+                    <h1 class="lp-title">Buat &amp; Kelola Invoice Digital Lebih Cepat, Rapi, dan Akurat.</h1>
+                    <p class="lp-desc">
+                        Tinggalkan cara manual di Word dan spreadsheet. Hitung diskon serta pajak otomatis, cetak dokumen PDF A4 profesional, dan pantau pembayaran pelanggan langsung dalam satu aplikasi web.
+                    </p>
+                    <div class="btn-group">
+                        <a href="<?= e(url('dashboard.php')) ?>" class="btn btn-primary btn-lg">Buka Dashboard &rarr;</a>
+                        <a href="<?= e(url('invoices/create.php')) ?>" class="btn btn-outline btn-lg">+ Buat Invoice</a>
                     </div>
-                    <div class="text-danger fw-bold small"><?= e(format_rupiah($sisa)) ?></div>
                 </div>
-            <?php endforeach; ?>
-        <?php endif; ?>
-    </div>
-</section>
 
-<!-- Tabel Invoice Terbaru -->
-<section class="card">
-    <div class="card-header">
-        <h2 class="card-title">Invoice Terbaru</h2>
-        <a href="<?= e(url('invoices/index.php')) ?>" class="btn btn-outline btn-sm">Lihat Semua</a>
-    </div>
-    <?php if (empty($terbaru)): ?>
-        <div class="empty-state">
-            <p class="mb-2">Belum ada invoice dibuat.</p>
-            <a href="<?= e(url('invoices/create.php')) ?>" class="btn btn-primary btn-sm">+ Buat Invoice Pertama</a>
+                <!-- Ilustrasi Kartu Invoice -->
+                <div class="lp-mockup">
+                    <div class="lp-mock-top">
+                        <div>
+                            <div class="lp-mock-brand">Studio Karya Digital</div>
+                            <div class="small text-muted">Kepada: PT Kopi Nusantara</div>
+                        </div>
+                        <div class="text-right">
+                            <span class="badge badge-paid">Lunas</span>
+                            <div class="small fw-bold mt-1">INV-202612-0001</div>
+                        </div>
+                    </div>
+                    <div class="lp-mock-row">
+                        <span>Desain UI Website</span>
+                        <strong>Rp 1.500.000</strong>
+                    </div>
+                    <div class="lp-mock-row">
+                        <span>Pengembangan Front-End</span>
+                        <strong>Rp 1.500.000</strong>
+                    </div>
+                    <div class="lp-mock-row small text-muted">
+                        <span>Diskon 10% &bull; Pajak 11%</span>
+                        <span>DPP Rp 2.700.000</span>
+                    </div>
+                    <div class="lp-mock-total">
+                        <span>Total Tagihan</span>
+                        <span>Rp 2.997.000</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bagian Fitur -->
+        <section id="fitur" class="lp-section">
+            <div class="lp-container">
+                <div class="lp-sec-head">
+                    <h2>Fitur Utama Invoxa</h2>
+                    <p class="text-muted">Dirancang ringkas agar proses penagihan bisnis Anda selesai dalam hitungan menit.</p>
+                </div>
+
+                <div class="lp-feature-grid">
+                    <article class="lp-feature-card">
+                        <div class="lp-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+                        </div>
+                        <h3>Invoice Multi-Item &amp; Otomatis</h3>
+                        <p>Tambahkan banyak item produk/jasa dengan nomor unik otomatis, kalkulasi diskon &amp; pajak real-time, serta modal live preview.</p>
+                    </article>
+
+                    <article class="lp-feature-card">
+                        <div class="lp-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+                        </div>
+                        <h3>Cetak PDF A4 (Dompdf)</h3>
+                        <p>Pratinjau langsung di browser atau unduh sebagai dokumen PDF rapi lengkap dengan logo bisnis dan info rekening Anda.</p>
+                    </article>
+
+                    <article class="lp-feature-card">
+                        <div class="lp-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                        </div>
+                        <h3>Pembayaran Bertahap</h3>
+                        <p>Catat DP maupun pelunasan, hitung sisa tagihan otomatis, deteksi jatuh tempo, dan rollback status jika ada salah catat.</p>
+                    </article>
+
+                    <article class="lp-feature-card">
+                        <div class="lp-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        </div>
+                        <h3>Dashboard &amp; Grafik</h3>
+                        <p>Pantau jumlah invoice lunas, belum lunas, jatuh tempo, dan grafik pendapatan bulanan 6 bulan terakhir dengan Chart.js.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bagian Cara Kerja -->
+        <section id="cara-kerja" class="lp-section lp-section-alt">
+            <div class="lp-container">
+                <div class="lp-sec-head">
+                    <h2>Cara Kerja Sederhana</h2>
+                    <p class="text-muted">Hanya 3 langkah untuk mulai menagih pelanggan secara profesional.</p>
+                </div>
+
+                <div class="lp-steps-grid">
+                    <div class="lp-step">
+                        <span class="lp-step-num">1</span>
+                        <h3>Tambah Data Pelanggan</h3>
+                        <p>Simpan nama, email, telepon, dan alamat klien agar bisa dipakai ulang tanpa mengetik lagi.</p>
+                    </div>
+                    <div class="lp-step">
+                        <span class="lp-step-num">2</span>
+                        <h3>Buat &amp; Cetak Invoice</h3>
+                        <p>Masukkan item, atur diskon atau pajak, lihat preview langsung, terbitkan, lalu unduh PDF A4.</p>
+                    </div>
+                    <div class="lp-step">
+                        <span class="lp-step-num">3</span>
+                        <h3>Catat Pembayaran</h3>
+                        <p>Catat pembayaran sebagian atau penuh. Status otomatis menjadi Lunas dan grafik langsung terbarui.</p>
+                    </div>
+                </div>
+
+                <div class="lp-cta">
+                    <h2>Siap Mengelola Tagihan Bisnis Anda?</h2>
+                    <p class="text-muted mb-3">Langsung masuk ke dashboard tanpa perlu login — semua data tersimpan di MySQL lokal.</p>
+                    <a href="<?= e(url('dashboard.php')) ?>" class="btn btn-primary btn-lg">Masuk ke Dashboard &rarr;</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="lp-footer">
+        <div class="lp-container lp-footer-inner">
+            <span>&copy; <?= date('Y') ?> <strong>Invoxa</strong> — Invoice Management System</span>
+            <span>PHP Native &bull; MySQL &bull; Pure CSS &bull; Vanilla JS &bull; Dompdf &bull; Chart.js</span>
         </div>
-    <?php else: ?>
-        <div class="table-wrap">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Nomor Invoice</th>
-                        <th>Pelanggan</th>
-                        <th>Terbit</th>
-                        <th>Jatuh Tempo</th>
-                        <th class="text-right">Total</th>
-                        <th class="text-center">Status</th>
-                        <th class="text-right">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($terbaru as $inv): ?>
-                        <?php $parsial = ($inv['sudah_bayar'] > 0 && $inv['sudah_bayar'] < $inv['total']); ?>
-                        <tr>
-                            <td><a href="<?= e(url('invoices/detail.php?id=' . (int) $inv['id'])) ?>" class="fw-bold"><?= e($inv['invoice_number']) ?></a></td>
-                            <td><?= e($inv['customer_name']) ?></td>
-                            <td class="small text-muted"><?= e(format_tanggal($inv['issue_date'])) ?></td>
-                            <td class="small <?= $inv['status'] === 'overdue' ? 'text-danger fw-bold' : 'text-muted' ?>"><?= e(format_tanggal($inv['due_date'])) ?></td>
-                            <td class="text-right fw-bold"><?= e(format_rupiah($inv['total'])) ?></td>
-                            <td class="text-center"><?= badge_status($inv['status'], $parsial) ?></td>
-                            <td class="text-right">
-                                <a href="<?= e(url('invoices/detail.php?id=' . (int) $inv['id'])) ?>" class="btn btn-outline btn-sm">Detail</a>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-    <?php endif; ?>
-</section>
+    </footer>
 
-<script>
-window.DATA_GRAFIK = <?= json_encode([
-    'labels' => array_values($labelBulan),
-    'values' => array_values($dataBulan),
-]) ?>;
-
-document.addEventListener('DOMContentLoaded', () => {
-    const canvas = document.getElementById('grafikPendapatan');
-    if (!canvas || typeof Chart === 'undefined') return;
-
-    new Chart(canvas, {
-        type: 'bar',
-        data: {
-            labels: window.DATA_GRAFIK.labels,
-            datasets: [{
-                label: 'Pembayaran Diterima',
-                data: window.DATA_GRAFIK.values,
-                backgroundColor: '#4f46e5',
-                borderRadius: 6,
-                maxBarThickness: 46
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    callbacks: {
-                        label: (ctx) => 'Rp ' + Math.round(ctx.parsed.y).toLocaleString('id-ID')
-                    }
-                }
-            },
-            scales: {
-                y: { beginAtZero: true }
-            }
-        }
-    });
-});
-</script>
-
-<?php tampil_footer([url('assets/vendor/chartjs/chart.umd.min.js')]); ?>
+</body>
+</html>

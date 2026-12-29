@@ -1,8 +1,8 @@
 <?php
-require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../includes/layout.php';
 
-$userId = cek_login();
+$userId = get_owner_id($pdo);
 
 // Ambil daftar pelanggan aktif milik user
 $cStmt = $pdo->prepare('SELECT * FROM customers WHERE user_id = ? AND is_active = 1 ORDER BY name ASC');
@@ -12,7 +12,7 @@ $customers = $cStmt->fetchAll();
 // Ambil nama bisnis untuk tampilan modal preview
 $pStmt = $pdo->prepare('SELECT business_name FROM business_profiles WHERE user_id = ? LIMIT 1');
 $pStmt->execute([$userId]);
-$namaBisnis = $pStmt->fetchColumn() ?: ($_SESSION['user_name'] ?? 'Bisnis Anda');
+$namaBisnis = $pStmt->fetchColumn() ?: 'Bisnis Anda';
 
 $errors = [];
 

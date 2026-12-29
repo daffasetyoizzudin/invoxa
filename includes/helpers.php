@@ -1,5 +1,5 @@
 <?php
-// File inti: session, koneksi DB, cek login, dan fungsi bantu sederhana
+// File bantu utama: koneksi DB, session flash message, format Rupiah/tanggal, & pemilik workspace
 date_default_timezone_set('Asia/Jakarta');
 
 if (session_status() === PHP_SESSION_NONE && PHP_SAPI !== 'cli') {
@@ -21,20 +21,30 @@ function redirect($path)
     exit;
 }
 
-// Cegah XSS: selalu bungkus output teks dari user/database dengan e()
+// Cegah XSS: bungkus semua teks output dari user/database dengan e()
 function e($teks)
 {
     return htmlspecialchars((string) ($teks ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
-// Wajib login untuk membuka halaman internal
-function cek_login()
+// Ambil ID pemilik workspace (tanpa sistem login, pakai 1 akun default)
+function get_owner_id($pdo)
 {
-    if (empty($_SESSION['user_id'])) {
-        set_flash('warning', 'Silakan login terlebih dahulu.');
-        redirect('auth/login.php');
+    $id = $pdo->query('SELECT id FROM users ORDER BY id ASC LIMIT 1')->fetchColumn();
+    if ($id) {
+        return (int) $id;
     }
-    return (int) $_SESSION['user_id'];
+
+    // Jika database masih kosong, buat 1 pemilik default otomatis
+    $hash = password_hash('default-local-only', PASSWORD_DEFAULT);
+    $pdo->prepare('INSERT INTO users (name, email, password) VALUES (?, ?, ?)')
+        ->execute(['Pemilik Bisnis', 'owner@invoxa.local', $hash]);
+    $newId = (int) $pdo->lastInsertId();
+
+    $pdo->prepare('INSERT INTO business_profiles (user_id, business_name, owner_name, email) VALUES (?, ?, ?, ?)')
+        ->execute([$newId, 'Bisnis Saya', 'Pemilik Bisnis', 'owner@invoxa.local']);
+
+    return $newId;
 }
 
 // Simpan pesan notifikasi sementara ke session
