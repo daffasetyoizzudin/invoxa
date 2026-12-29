@@ -192,3 +192,16 @@ Dokumen ini mencatat progres pengerjaan **Invoxa** per tahap sesuai PRD Bagian 1
   - [x] Memperbarui `includes/layout.php`, `assets/css/style.css`, dan seluruh halaman fitur agar mengarah ke `dashboard.php` dan `index.php`
 - Hasil verifikasi: `php -l` lulus (13 file), 0 referensi auth lama, uji E2E live di `http://localhost:8080/invoxa` lulus **19/19 PASS**.
 - Commit terkait: `refactor: remove login system and add landing page entry`
+
+---
+
+## Rapikan Struktur — Pisahkan Halaman Utama ke Folder `pages/`
+
+- Tanggal: 2026-12-29
+- Perubahan:
+  - [x] Menghapus file logo sisa yang tidak dipakai (`uploads/logos/logo_u2_1073344347bb8255.png`, ~1.9 MB)
+  - [x] Memindahkan `PRD_Invoxa.md` ke `docs/PRD_Invoxa.md`
+  - [x] Mengelompokkan seluruh halaman utama aplikasi ke folder `pages/` (`dashboard.php`, `customers.php`, `customer_form.php`, `invoices.php`, `invoice_create.php`, `invoice_detail.php`, `invoice_pdf.php`, `profile.php`) dan menghapus folder lama `customers/`, `invoices/`, `settings/`
+  - [x] Memperbarui semua link, `redirect()`, dan `require_once`
+- Hasil verifikasi: `php -l` lulus (13 file), 0 stale path, uji E2E live di `http://localhost:8080/invoxa` lulus **15/15 PASS**.
+- Commit terkait: `refactor: clean unused files and organize main pages into pages/ folder`

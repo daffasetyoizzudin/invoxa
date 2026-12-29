@@ -24,7 +24,7 @@ require_once __DIR__ . '/includes/helpers.php';
             <nav class="lp-links">
                 <a href="#fitur">Fitur</a>
                 <a href="#cara-kerja">Cara Kerja</a>
-                <a href="<?= e(url('dashboard.php')) ?>" class="btn btn-primary btn-sm">Masuk Aplikasi &rarr;</a>
+                <a href="<?= e(url('pages/dashboard.php')) ?>" class="btn btn-primary btn-sm">Masuk Aplikasi &rarr;</a>
             </nav>
         </div>
     </header>
@@ -40,8 +40,8 @@ require_once __DIR__ . '/includes/helpers.php';
                         Tinggalkan cara manual di Word dan spreadsheet. Hitung diskon serta pajak otomatis, cetak dokumen PDF A4 profesional, dan pantau pembayaran pelanggan langsung dalam satu aplikasi web.
                     </p>
                     <div class="btn-group">
-                        <a href="<?= e(url('dashboard.php')) ?>" class="btn btn-primary btn-lg">Buka Dashboard &rarr;</a>
-                        <a href="<?= e(url('invoices/create.php')) ?>" class="btn btn-outline btn-lg">+ Buat Invoice</a>
+                        <a href="<?= e(url('pages/dashboard.php')) ?>" class="btn btn-primary btn-lg">Buka Dashboard &rarr;</a>
+                        <a href="<?= e(url('pages/invoice_create.php')) ?>" class="btn btn-outline btn-lg">+ Buat Invoice</a>
                     </div>
                 </div>
 
@@ -150,7 +150,7 @@ require_once __DIR__ . '/includes/helpers.php';
                 <div class="lp-cta">
                     <h2>Siap Mengelola Tagihan Bisnis Anda?</h2>
                     <p class="text-muted mb-3">Langsung masuk ke dashboard tanpa perlu login — semua data tersimpan di MySQL lokal.</p>
-                    <a href="<?= e(url('dashboard.php')) ?>" class="btn btn-primary btn-lg">Masuk ke Dashboard &rarr;</a>
+                    <a href="<?= e(url('pages/dashboard.php')) ?>" class="btn btn-primary btn-lg">Masuk ke Dashboard &rarr;</a>
                 </div>
             </div>
         </section>

@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         set_flash('success', 'Profil bisnis berhasil disimpan.');
-        redirect('settings/profile.php');
+        redirect('pages/profile.php');
     }
 }
 
@@ -129,7 +129,7 @@ tampil_header('Profil Bisnis', 'profile');
                 </div>
                 <div class="btn-group mt-2">
                     <button type="submit" class="btn btn-primary">Simpan Profil</button>
-                    <a href="<?= e(url('dashboard.php')) ?>" class="btn btn-outline">Kembali</a>
+                    <a href="<?= e(url('pages/dashboard.php')) ?>" class="btn btn-outline">Kembali</a>
                 </div>
             </form>
         </div>

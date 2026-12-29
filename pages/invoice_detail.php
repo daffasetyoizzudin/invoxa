@@ -19,7 +19,7 @@ $inv = $stmt->fetch();
 
 if (!$inv) {
     set_flash('danger', 'Invoice tidak ditemukan.');
-    redirect('invoices/index.php');
+    redirect('pages/invoices.php');
 }
 
 // Proses semua aksi POST (terbitkan, batalkan, hapus draft, bayar, hapus bayar)
@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($aksi === 'hapus_draft' && $inv['status'] === 'draft') {
         $pdo->prepare('DELETE FROM invoices WHERE id = ? AND user_id = ?')->execute([$id, $userId]);
         set_flash('success', 'Draft invoice berhasil dihapus.');
-        redirect('invoices/index.php');
+        redirect('pages/invoices.php');
     } elseif ($aksi === 'bayar' && in_array($inv['status'], ['sent', 'overdue'], true)) {
         $nominal = round((float) ($_POST['amount'] ?? 0), 2);
         $tgl     = trim($_POST['payment_date'] ?? date('Y-m-d'));
@@ -84,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         set_flash('info', 'Catatan pembayaran dihapus dan sisa tagihan diperbarui.');
     }
 
-    redirect('invoices/detail.php?id=' . $id);
+    redirect('pages/invoice_detail.php?id=' . $id);
 }
 
 // Ambil profil bisnis, item invoice, dan riwayat pembayaran
@@ -107,7 +107,7 @@ $parsial    = ($sudahBayar > 0 && $sisa > 0);
 $dpp        = (float) $inv['subtotal'] - (float) $inv['discount_amount'];
 $logoAda    = !empty($profil['logo']) && is_file(__DIR__ . '/../uploads/logos/' . basename($profil['logo']));
 
-$tombolKembali = '<a href="' . e(url('invoices/index.php')) . '" class="btn btn-outline btn-sm">&larr; Kembali</a>';
+$tombolKembali = '<a href="' . e(url('pages/invoices.php')) . '" class="btn btn-outline btn-sm">&larr; Kembali</a>';
 tampil_header('Detail Invoice ' . $inv['invoice_number'], 'invoices', $tombolKembali);
 ?>
 
@@ -116,8 +116,8 @@ tampil_header('Detail Invoice ' . $inv['invoice_number'], 'invoices', $tombolKem
     <div class="card-body" style="padding:14px 20px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:center;">
         <div><?= badge_status($inv['status'], $parsial) ?></div>
         <div class="btn-group">
-            <a href="<?= e(url('invoices/pdf.php?id=' . $id . '&mode=preview')) ?>" target="_blank" class="btn btn-outline btn-sm">Preview PDF</a>
-            <a href="<?= e(url('invoices/pdf.php?id=' . $id . '&mode=download')) ?>" class="btn btn-outline-primary btn-sm">Unduh PDF</a>
+            <a href="<?= e(url('pages/invoice_pdf.php?id=' . $id . '&mode=preview')) ?>" target="_blank" class="btn btn-outline btn-sm">Preview PDF</a>
+            <a href="<?= e(url('pages/invoice_pdf.php?id=' . $id . '&mode=download')) ?>" class="btn btn-outline-primary btn-sm">Unduh PDF</a>
 
             <?php if ($inv['status'] === 'draft'): ?>
                 <form method="post" action="" data-confirm="Terbitkan invoice ini?">

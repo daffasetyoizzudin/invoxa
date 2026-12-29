@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['hapus_id'])) {
             set_flash('info', $pesan);
         }
     }
-    redirect('customers/index.php');
+    redirect('pages/customers.php');
 }
 
 // Ambil filter & pencarian dari URL (GET)
@@ -63,16 +63,16 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $customers = $stmt->fetchAll();
 
-$tombolTambah = '<a href="' . e(url('customers/form.php')) . '" class="btn btn-primary btn-sm">+ Tambah Pelanggan</a>';
+$tombolTambah = '<a href="' . e(url('pages/customer_form.php')) . '" class="btn btn-primary btn-sm">+ Tambah Pelanggan</a>';
 tampil_header('Pelanggan', 'customers', $tombolTambah);
 ?>
 
 <div class="card">
     <div class="card-header">
         <div class="tabs">
-            <a href="<?= e(url('customers/index.php?status=aktif')) ?>" class="tab <?= $status === 'aktif' ? 'active' : '' ?>">Aktif</a>
-            <a href="<?= e(url('customers/index.php?status=nonaktif')) ?>" class="tab <?= $status === 'nonaktif' ? 'active' : '' ?>">Nonaktif</a>
-            <a href="<?= e(url('customers/index.php?status=semua')) ?>" class="tab <?= $status === 'semua' ? 'active' : '' ?>">Semua</a>
+            <a href="<?= e(url('pages/customers.php?status=aktif')) ?>" class="tab <?= $status === 'aktif' ? 'active' : '' ?>">Aktif</a>
+            <a href="<?= e(url('pages/customers.php?status=nonaktif')) ?>" class="tab <?= $status === 'nonaktif' ? 'active' : '' ?>">Nonaktif</a>
+            <a href="<?= e(url('pages/customers.php?status=semua')) ?>" class="tab <?= $status === 'semua' ? 'active' : '' ?>">Semua</a>
         </div>
 
         <form method="get" action="" class="inline-form">
@@ -80,7 +80,7 @@ tampil_header('Pelanggan', 'customers', $tombolTambah);
             <input type="text" name="q" class="input" style="width:220px;" value="<?= e($cari) ?>" placeholder="Cari nama, email, HP...">
             <button type="submit" class="btn btn-outline-primary btn-sm">Cari</button>
             <?php if ($cari !== ''): ?>
-                <a href="<?= e(url('customers/index.php?status=' . $status)) ?>" class="btn btn-outline btn-sm">Reset</a>
+                <a href="<?= e(url('pages/customers.php?status=' . $status)) ?>" class="btn btn-outline btn-sm">Reset</a>
             <?php endif; ?>
         </form>
     </div>
@@ -88,7 +88,7 @@ tampil_header('Pelanggan', 'customers', $tombolTambah);
     <?php if (empty($customers)): ?>
         <div class="empty-state">
             <p class="mb-2">Belum ada data pelanggan.</p>
-            <a href="<?= e(url('customers/form.php')) ?>" class="btn btn-primary btn-sm">+ Tambah Pelanggan</a>
+            <a href="<?= e(url('pages/customer_form.php')) ?>" class="btn btn-primary btn-sm">+ Tambah Pelanggan</a>
         </div>
     <?php else: ?>
         <div class="table-wrap">
@@ -125,7 +125,7 @@ tampil_header('Pelanggan', 'customers', $tombolTambah);
                             </td>
                             <td class="text-right">
                                 <div class="btn-group" style="justify-content:flex-end;">
-                                    <a href="<?= e(url('customers/form.php?id=' . (int) $c['id'])) ?>" class="btn btn-outline btn-sm">Edit</a>
+                                    <a href="<?= e(url('pages/customer_form.php?id=' . (int) $c['id'])) ?>" class="btn btn-outline btn-sm">Edit</a>
                                     <?php
                                     if ((int) $c['jml_invoice'] === 0) {
                                         $btnLabel = 'Hapus';

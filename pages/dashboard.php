@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . '/includes/helpers.php';
-require_once __DIR__ . '/includes/layout.php';
+require_once __DIR__ . '/../includes/helpers.php';
+require_once __DIR__ . '/../includes/layout.php';
 
 $userId = get_owner_id($pdo);
 sync_overdue($pdo, $userId);
@@ -93,7 +93,7 @@ tampil_header('Dashboard', 'dashboard');
 
 <?php if (empty($profil['business_name'])): ?>
     <div class="alert alert-warning">
-        Profil bisnis Anda belum lengkap. <a href="<?= e(url('settings/profile.php')) ?>"><strong>Lengkapi Profil Bisnis</strong></a> agar nama dan rekening Anda tampil pada invoice PDF.
+        Profil bisnis Anda belum lengkap. <a href="<?= e(url('pages/profile.php')) ?>"><strong>Lengkapi Profil Bisnis</strong></a> agar nama dan rekening Anda tampil pada invoice PDF.
     </div>
 <?php endif; ?>
 
@@ -139,7 +139,7 @@ tampil_header('Dashboard', 'dashboard');
     <div class="card">
         <div class="card-header">
             <h2 class="card-title">Jatuh Tempo</h2>
-            <a href="<?= e(url('invoices/index.php?status=overdue')) ?>" class="small">Lihat semua</a>
+            <a href="<?= e(url('pages/invoices.php?status=overdue')) ?>" class="small">Lihat semua</a>
         </div>
         <?php if (empty($overdueList)): ?>
             <div class="empty-state">Tidak ada tagihan jatuh tempo.</div>
@@ -148,7 +148,7 @@ tampil_header('Dashboard', 'dashboard');
                 <?php $sisa = max(0, $od['total'] - $od['sudah_bayar']); ?>
                 <div class="overdue-item">
                     <div>
-                        <a href="<?= e(url('invoices/detail.php?id=' . (int) $od['id'])) ?>" class="fw-bold small"><?= e($od['invoice_number']) ?></a>
+                        <a href="<?= e(url('pages/invoice_detail.php?id=' . (int) $od['id'])) ?>" class="fw-bold small"><?= e($od['invoice_number']) ?></a>
                         <div class="small"><?= e($od['customer_name']) ?></div>
                         <div class="small text-danger">JT: <?= e(format_tanggal($od['due_date'])) ?></div>
                     </div>
@@ -163,12 +163,12 @@ tampil_header('Dashboard', 'dashboard');
 <section class="card">
     <div class="card-header">
         <h2 class="card-title">Invoice Terbaru</h2>
-        <a href="<?= e(url('invoices/index.php')) ?>" class="btn btn-outline btn-sm">Lihat Semua</a>
+        <a href="<?= e(url('pages/invoices.php')) ?>" class="btn btn-outline btn-sm">Lihat Semua</a>
     </div>
     <?php if (empty($terbaru)): ?>
         <div class="empty-state">
             <p class="mb-2">Belum ada invoice dibuat.</p>
-            <a href="<?= e(url('invoices/create.php')) ?>" class="btn btn-primary btn-sm">+ Buat Invoice Pertama</a>
+            <a href="<?= e(url('pages/invoice_create.php')) ?>" class="btn btn-primary btn-sm">+ Buat Invoice Pertama</a>
         </div>
     <?php else: ?>
         <div class="table-wrap">
@@ -188,14 +188,14 @@ tampil_header('Dashboard', 'dashboard');
                     <?php foreach ($terbaru as $inv): ?>
                         <?php $parsial = ($inv['sudah_bayar'] > 0 && $inv['sudah_bayar'] < $inv['total']); ?>
                         <tr>
-                            <td><a href="<?= e(url('invoices/detail.php?id=' . (int) $inv['id'])) ?>" class="fw-bold"><?= e($inv['invoice_number']) ?></a></td>
+                            <td><a href="<?= e(url('pages/invoice_detail.php?id=' . (int) $inv['id'])) ?>" class="fw-bold"><?= e($inv['invoice_number']) ?></a></td>
                             <td><?= e($inv['customer_name']) ?></td>
                             <td class="small text-muted"><?= e(format_tanggal($inv['issue_date'])) ?></td>
                             <td class="small <?= $inv['status'] === 'overdue' ? 'text-danger fw-bold' : 'text-muted' ?>"><?= e(format_tanggal($inv['due_date'])) ?></td>
                             <td class="text-right fw-bold"><?= e(format_rupiah($inv['total'])) ?></td>
                             <td class="text-center"><?= badge_status($inv['status'], $parsial) ?></td>
                             <td class="text-right">
-                                <a href="<?= e(url('invoices/detail.php?id=' . (int) $inv['id'])) ?>" class="btn btn-outline btn-sm">Detail</a>
+                                <a href="<?= e(url('pages/invoice_detail.php?id=' . (int) $inv['id'])) ?>" class="btn btn-outline btn-sm">Detail</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>

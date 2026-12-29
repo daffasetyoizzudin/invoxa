@@ -51,7 +51,7 @@ tampil_header('Riwayat Invoice', 'invoices');
             $tabs = ['semua' => 'Semua', 'draft' => 'Draft', 'sent' => 'Terkirim', 'overdue' => 'Jatuh Tempo', 'paid' => 'Lunas', 'cancelled' => 'Dibatalkan'];
             foreach ($tabs as $kode => $lbl):
             ?>
-                <a href="<?= e(url('invoices/index.php?status=' . $kode)) ?>" class="tab <?= $status === $kode ? 'active' : '' ?>"><?= $lbl ?></a>
+                <a href="<?= e(url('pages/invoices.php?status=' . $kode)) ?>" class="tab <?= $status === $kode ? 'active' : '' ?>"><?= $lbl ?></a>
             <?php endforeach; ?>
         </div>
 
@@ -70,14 +70,14 @@ tampil_header('Riwayat Invoice', 'invoices');
                 <input type="date" name="sampai" class="input" value="<?= e($sampai) ?>">
             </div>
             <button type="submit" class="btn btn-outline-primary">Filter</button>
-            <a href="<?= e(url('invoices/index.php')) ?>" class="btn btn-outline">Reset</a>
+            <a href="<?= e(url('pages/invoices.php')) ?>" class="btn btn-outline">Reset</a>
         </form>
     </div>
 
     <?php if (empty($invoices)): ?>
         <div class="empty-state">
             <p class="mb-2">Tidak ada invoice ditemukan.</p>
-            <a href="<?= e(url('invoices/create.php')) ?>" class="btn btn-primary btn-sm">+ Buat Invoice</a>
+            <a href="<?= e(url('pages/invoice_create.php')) ?>" class="btn btn-primary btn-sm">+ Buat Invoice</a>
         </div>
     <?php else: ?>
         <div class="table-wrap">
@@ -100,7 +100,7 @@ tampil_header('Riwayat Invoice', 'invoices');
                         $parsial = ($inv['sudah_bayar'] > 0 && $sisa > 0);
                         ?>
                         <tr>
-                            <td><a href="<?= e(url('invoices/detail.php?id=' . (int) $inv['id'])) ?>" class="fw-bold"><?= e($inv['invoice_number']) ?></a></td>
+                            <td><a href="<?= e(url('pages/invoice_detail.php?id=' . (int) $inv['id'])) ?>" class="fw-bold"><?= e($inv['invoice_number']) ?></a></td>
                             <td><?= e($inv['customer_name']) ?></td>
                             <td class="small">
                                 <div>Terbit: <?= e(format_tanggal($inv['issue_date'])) ?></div>
@@ -114,8 +114,8 @@ tampil_header('Riwayat Invoice', 'invoices');
                             <td class="text-center"><?= badge_status($inv['status'], $parsial) ?></td>
                             <td class="text-right">
                                 <div class="btn-group" style="justify-content:flex-end;">
-                                    <a href="<?= e(url('invoices/detail.php?id=' . (int) $inv['id'])) ?>" class="btn btn-outline btn-sm">Detail</a>
-                                    <a href="<?= e(url('invoices/pdf.php?id=' . (int) $inv['id'] . '&mode=preview')) ?>" target="_blank" class="btn btn-outline-primary btn-sm">PDF</a>
+                                    <a href="<?= e(url('pages/invoice_detail.php?id=' . (int) $inv['id'])) ?>" class="btn btn-outline btn-sm">Detail</a>
+                                    <a href="<?= e(url('pages/invoice_pdf.php?id=' . (int) $inv['id'] . '&mode=preview')) ?>" target="_blank" class="btn btn-outline-primary btn-sm">PDF</a>
                                 </div>
                             </td>
                         </tr>

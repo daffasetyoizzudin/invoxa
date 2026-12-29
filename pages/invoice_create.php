@@ -119,7 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $pdo->commit();
             set_flash('success', "Invoice $invoiceNumber berhasil disimpan!");
-            redirect('invoices/detail.php?id=' . $invoiceId);
+            redirect('pages/invoice_detail.php?id=' . $invoiceId);
         } catch (Exception $ex) {
             $pdo->rollBack();
             $errors[] = 'Gagal menyimpan invoice: ' . $ex->getMessage();
@@ -132,7 +132,7 @@ tampil_header('Buat Invoice Baru', 'invoice_create');
 
 <?php if (empty($customers)): ?>
     <div class="alert alert-info">
-        Anda belum punya pelanggan aktif. <a href="<?= e(url('customers/form.php')) ?>"><strong>Tambah pelanggan dulu</strong></a> sebelum membuat invoice.
+        Anda belum punya pelanggan aktif. <a href="<?= e(url('pages/customer_form.php')) ?>"><strong>Tambah pelanggan dulu</strong></a> sebelum membuat invoice.
     </div>
 <?php endif; ?>
 

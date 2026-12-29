@@ -32,7 +32,7 @@ function tampil_header($judul, $menuAktif = '', $tombolKanan = '')
 
     <!-- Sidebar Navigasi -->
     <aside class="sidebar" id="sidebar">
-        <a href="<?= e(url('dashboard.php')) ?>" class="brand">
+        <a href="<?= e(url('pages/dashboard.php')) ?>" class="brand">
             <span class="brand-logo">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
             </span>
@@ -44,19 +44,19 @@ function tampil_header($judul, $menuAktif = '', $tombolKanan = '')
 
         <div class="nav-label">Menu Utama</div>
         <nav class="nav-menu">
-            <a href="<?= e(url('dashboard.php')) ?>" class="nav-link<?= $aktif('dashboard') ?>">
+            <a href="<?= e(url('pages/dashboard.php')) ?>" class="nav-link<?= $aktif('dashboard') ?>">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
                 <span>Dashboard</span>
             </a>
-            <a href="<?= e(url('invoices/index.php')) ?>" class="nav-link<?= $aktif('invoices') ?>">
+            <a href="<?= e(url('pages/invoices.php')) ?>" class="nav-link<?= $aktif('invoices') ?>">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                 <span>Riwayat Invoice</span>
             </a>
-            <a href="<?= e(url('invoices/create.php')) ?>" class="nav-link<?= $aktif('invoice_create') ?>">
+            <a href="<?= e(url('pages/invoice_create.php')) ?>" class="nav-link<?= $aktif('invoice_create') ?>">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
                 <span>Buat Invoice</span>
             </a>
-            <a href="<?= e(url('customers/index.php')) ?>" class="nav-link<?= $aktif('customers') ?>">
+            <a href="<?= e(url('pages/customers.php')) ?>" class="nav-link<?= $aktif('customers') ?>">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 <span>Pelanggan</span>
             </a>
@@ -64,7 +64,7 @@ function tampil_header($judul, $menuAktif = '', $tombolKanan = '')
 
         <div class="nav-label">Pengaturan</div>
         <nav class="nav-menu">
-            <a href="<?= e(url('settings/profile.php')) ?>" class="nav-link<?= $aktif('profile') ?>">
+            <a href="<?= e(url('pages/profile.php')) ?>" class="nav-link<?= $aktif('profile') ?>">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 9h1m4 0h1M9 13h1m4 0h1"/></svg>
                 <span>Profil Bisnis</span>
             </a>
@@ -97,7 +97,7 @@ function tampil_header($judul, $menuAktif = '', $tombolKanan = '')
                 <?php if ($tombolKanan !== ''): ?>
                     <?= $tombolKanan ?>
                 <?php else: ?>
-                    <a href="<?= e(url('invoices/create.php')) ?>" class="btn btn-primary btn-sm">+ Buat Invoice</a>
+                    <a href="<?= e(url('pages/invoice_create.php')) ?>" class="btn btn-primary btn-sm">+ Buat Invoice</a>
                 <?php endif; ?>
             </div>
         </header>

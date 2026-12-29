@@ -15,7 +15,7 @@ if ($isEdit) {
     $row = $stmt->fetch();
     if (!$row) {
         set_flash('danger', 'Pelanggan tidak ditemukan.');
-        redirect('customers/index.php');
+        redirect('pages/customers.php');
     }
     $data = $row;
 }
@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare($sql)->execute([$userId, $data['name'], $data['email'], $data['phone'], $data['address']]);
             set_flash('success', 'Pelanggan baru berhasil ditambahkan.');
         }
-        redirect('customers/index.php');
+        redirect('pages/customers.php');
     }
 }
 
@@ -89,7 +89,7 @@ tampil_header($judul, 'customers');
             </div>
             <div class="btn-group mt-2">
                 <button type="submit" class="btn btn-primary"><?= $isEdit ? 'Simpan Perubahan' : 'Simpan Pelanggan' ?></button>
-                <a href="<?= e(url('customers/index.php')) ?>" class="btn btn-outline">Batal</a>
+                <a href="<?= e(url('pages/customers.php')) ?>" class="btn btn-outline">Batal</a>
             </div>
         </form>
     </div>
