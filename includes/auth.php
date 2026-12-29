@@ -1,116 +1,112 @@
 <?php
-declare(strict_types=1);
+// File inti: session, koneksi DB, cek login, dan fungsi bantu sederhana
+date_default_timezone_set('Asia/Jakarta');
 
-require_once __DIR__ . '/bootstrap.php';
-
-/**
- * Cek apakah ada pengguna yang sedang login.
- */
-function is_logged_in(): bool
-{
-    return !empty($_SESSION['user_id']) && is_int($_SESSION['user_id']);
+if (session_status() === PHP_SESSION_NONE && PHP_SAPI !== 'cli') {
+    session_start();
 }
 
-/**
- * ID pengguna yang sedang login (atau null).
- */
-function current_user_id(): ?int
+require_once __DIR__ . '/../config/database.php';
+
+// Buat link internal otomatis dengan awalan BASE_URL
+function url($path = '')
 {
-    return is_logged_in() ? (int) $_SESSION['user_id'] : null;
+    return BASE_URL . '/' . ltrim($path, '/');
 }
 
-/**
- * Ambil data pengguna aktif dari database (sekali per request).
- *
- * @return array<string, mixed>|null
- */
-function current_user(?PDO $pdo = null): ?array
+// Redirect halaman
+function redirect($path)
 {
-    static $cached = null;
-    if (!is_logged_in()) {
-        return null;
-    }
-    if ($cached !== null && (int) $cached['id'] === current_user_id()) {
-        return $cached;
-    }
-
-    $pdo = $pdo ?? get_db();
-    $stmt = $pdo->prepare('SELECT id, name, email, created_at FROM users WHERE id = ? LIMIT 1');
-    $stmt->execute([current_user_id()]);
-    $user = $stmt->fetch();
-
-    if (!$user) {
-        logout_user();
-        return null;
-    }
-
-    $cached = $user;
-    return $cached;
+    header('Location: ' . url($path));
+    exit;
 }
 
-/**
- * Simpan session login baru dengan regenerasi session ID.
- *
- * @param array<string, mixed> $user
- */
-function login_user(array $user): void
+// Cegah XSS: selalu bungkus output teks dari user/database dengan e()
+function e($teks)
 {
-    if (session_status() === PHP_SESSION_ACTIVE) {
-        session_regenerate_id(true);
-    }
-    $_SESSION['user_id'] = (int) $user['id'];
-    $_SESSION['user_name'] = (string) $user['name'];
-    $_SESSION['user_email'] = (string) $user['email'];
+    return htmlspecialchars((string) ($teks ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
-/**
- * Hapus session dan cookie autentikasi.
- */
-function logout_user(): void
+// Wajib login untuk membuka halaman internal
+function cek_login()
 {
-    $_SESSION = [];
-    if (ini_get('session.use_cookies') && PHP_SAPI !== 'cli') {
-        $params = session_get_cookie_params();
-        setcookie(
-            session_name(),
-            '',
-            time() - 42000,
-            $params['path'],
-            $params['domain'],
-            (bool) $params['secure'],
-            (bool) $params['httponly']
-        );
-    }
-    if (session_status() === PHP_SESSION_ACTIVE) {
-        session_destroy();
-    }
-}
-
-/**
- * Proteksi halaman internal: redirect ke login bila belum autentikasi.
- */
-function require_auth(): array
-{
-    if (!is_logged_in()) {
-        set_flash('warning', 'Silakan login terlebih dahulu untuk mengakses halaman tersebut.');
+    if (empty($_SESSION['user_id'])) {
+        set_flash('warning', 'Silakan login terlebih dahulu.');
         redirect('auth/login.php');
     }
-
-    $user = current_user();
-    if ($user === null) {
-        set_flash('warning', 'Sesi Anda telah berakhir. Silakan login kembali.');
-        redirect('auth/login.php');
-    }
-
-    return $user;
+    return (int) $_SESSION['user_id'];
 }
 
-/**
- * Halaman tamu (login/register): redirect ke dashboard jika sudah login.
- */
-function require_guest(): void
+// Simpan pesan notifikasi sementara ke session
+function set_flash($tipe, $pesan)
 {
-    if (is_logged_in() && current_user() !== null) {
-        redirect('index.php');
+    $_SESSION['flash'] = ['tipe' => $tipe, 'pesan' => $pesan];
+}
+
+// Ambil dan tampilkan notifikasi sekali pakai
+function tampil_flash()
+{
+    if (empty($_SESSION['flash'])) {
+        return;
     }
+    $tipe  = e($_SESSION['flash']['tipe']);
+    $pesan = e($_SESSION['flash']['pesan']);
+    unset($_SESSION['flash']);
+    echo "<div class=\"alert alert-{$tipe}\" role=\"alert\">{$pesan}</div>";
+}
+
+// Format angka menjadi Rupiah Indonesia (contoh: Rp 1.500.000)
+function format_rupiah($angka)
+{
+    $nilai = (float) $angka;
+    $bulat = ($nilai == floor($nilai));
+    $hasil = $bulat
+        ? number_format($nilai, 0, ',', '.')
+        : number_format($nilai, 2, ',', '.');
+    return 'Rp ' . $hasil;
+}
+
+// Format tanggal YYYY-MM-DD ke bahasa Indonesia (contoh: 27 Des 2026)
+function format_tanggal($tgl)
+{
+    if (empty($tgl)) {
+        return '-';
+    }
+    $bulan = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    $ts = strtotime($tgl);
+    return date('j', $ts) . ' ' . $bulan[(int) date('n', $ts)] . ' ' . date('Y', $ts);
+}
+
+// Label bahasa Indonesia untuk status invoice
+function label_status($status)
+{
+    $map = [
+        'draft'     => 'Draft',
+        'sent'      => 'Terkirim',
+        'paid'      => 'Lunas',
+        'overdue'   => 'Jatuh Tempo',
+        'cancelled' => 'Dibatalkan',
+    ];
+    return $map[$status] ?? ucfirst($status);
+}
+
+// Tampilan badge warna untuk status invoice
+function badge_status($status, $dibayar_sebagian = false)
+{
+    $label = e(label_status($status));
+    $html  = "<span class=\"badge badge-" . e($status) . "\">{$label}</span>";
+    if ($dibayar_sebagian && ($status === 'sent' || $status === 'overdue')) {
+        $html .= ' <span class="badge badge-partial">Dibayar Sebagian</span>';
+    }
+    return $html;
+}
+
+// Ubah otomatis invoice 'sent' yang melewati jatuh tempo menjadi 'overdue'
+function sync_overdue($pdo, $userId)
+{
+    $stmt = $pdo->prepare(
+        "UPDATE invoices SET status = 'overdue'
+         WHERE user_id = ? AND status = 'sent' AND due_date < CURDATE()"
+    );
+    $stmt->execute([$userId]);
 }

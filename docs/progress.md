@@ -165,3 +165,17 @@ Dokumen ini mencatat progres pengerjaan **Invoxa** per tahap sesuai PRD Bagian 1
 - Solusi: Menghapus baris `invoices` milik user target terlebih dahulu sebelum menghapus `users` pada `seed_demo.sql` dan blok `finally` di `tests/verify_all.php`.
 - Commit terkait: `test: add demo seed, full MVP verification suite, and final documentation`
 - Status: Done
+
+---
+
+## Refactor — Versi Simple PWD (Pure CSS, Tanpa Bootstrap)
+
+- Tanggal: 2026-12-29
+- Tujuan: Menyederhanakan kode agar jauh lebih ringkas, mudah dibaca, dan mudah dijelaskan saat presentasi UAS Pemrograman Web Dasar, sekaligus mengganti Bootstrap dengan **100% CSS murni** (Variabel CSS, Flexbox, CSS Grid, Media Queries).
+- Perubahan utama:
+  - [x] Mengurangi jumlah file aplikasi PHP dari 28 file menjadi 14 file pendek yang lurus (`config/database.php`, `includes/auth.php`, `includes/layout.php`, `auth/*`, `customers/{index,form}.php`, `invoices/{index,create,detail,pdf}.php`, `settings/profile.php`, `index.php`)
+  - [x] Menghapus Bootstrap & Bootstrap Icons dan mengganti seluruh tampilan dengan `assets/css/style.css` murni + ikon SVG inline minimalis + Vanilla JS (`assets/js/invoice.js`)
+  - [x] Menyederhanakan skema `database/invoxa_db.sql` menjadi 6 tabel persis PRD dan memperbarui `database/seed_demo.sql`
+  - [x] Menghapus abstraksi berlebih (`BCMath`, `FOR UPDATE`, `invoice_service.php` 584 baris, `verify_all.php` 600 baris) sambil tetap menjaga fitur MVP penuh dan keamanan inti (`password_hash`/`verify`, PDO prepared statements `?`, `htmlspecialchars`, cek `user_id`)
+- Hasil verifikasi: `php -l` lulus (15 file), uji live cURL di `http://localhost:8080/invoxa` lulus **18/18 PASS**, 0 error PHP, 0 referensi Bootstrap, 0 link CDN.
+- Commit terkait: `refactor: simplify codebase for PWD course and replace Bootstrap with pure CSS`

@@ -1,16 +1,12 @@
 <?php
-/**
- * Salin file ini menjadi config/database.php dan sesuaikan dengan kredensial lokal Anda.
- * Jangan pernah melakukan commit file config/database.php ke repository GitHub.
- */
+// Contoh konfigurasi database — salin menjadi config/database.php
+define('BASE_URL', '/invoxa'); // Ubah ke '' jika pakai php -S
 
-return [
-    'host' => '127.0.0.1',
-    'port' => 3306,
-    'dbname' => 'invoxa_db',
-    'username' => 'root',
-    'password' => '',
-    'charset' => 'utf8mb4',
-    // Opsional: biarkan kosong agar APP_BASE_PATH dideteksi otomatis
-    'base_url' => '',
-];
+$host = '127.0.0.1';
+$db   = 'invoxa_db';
+$user = 'root';
+$pass = '';
+
+$pdo = new PDO("mysql:host=$host;dbname=$db;charset=utf8mb4", $user, $pass);
+$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
